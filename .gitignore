@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.vercel/
+*.o
+*.obj
+*.exe
+*.log
+.DS_Store
+Thumbs.db
+web/wasm/maze.js
+web/wasm/maze.wasm
+playwright-report/
+test-results/
+.tools/
