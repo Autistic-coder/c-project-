@@ -373,7 +373,8 @@ canvas.addEventListener("click", placeEndpoint);
 new ResizeObserver(resizeCanvas).observe(elements["canvas-wrap"]);
 
 document.addEventListener("keydown", event => {
-  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
+  const textEntry = event.target instanceof HTMLInputElement && ["number", "text", "search", "email", "url", "tel"].includes(event.target.type);
+  if (textEntry || event.target instanceof HTMLSelectElement) return;
   if (event.code === "Space") { event.preventDefault(); togglePause(); return; }
   const key = event.key.toLowerCase();
   if (key === "g") generateMaze();

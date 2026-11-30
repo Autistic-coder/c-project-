@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.16)
+project(RouteMaze C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+add_library(routemaze STATIC src/maze.c)
+target_include_directories(routemaze PUBLIC include)
+
+if(MSVC)
+  target_compile_options(routemaze PRIVATE /W4 /WX)
+else()
+  target_compile_options(routemaze PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+enable_testing()
+add_executable(maze_tests tests/test_maze.c)
+target_link_libraries(maze_tests PRIVATE routemaze)
+if(MSVC)
+  target_compile_options(maze_tests PRIVATE /W4 /WX)
+else()
+  target_compile_options(maze_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME maze_engine COMMAND maze_tests)
