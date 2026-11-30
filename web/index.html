@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Generate perfect mazes and compare DFS with BFS, powered by C and WebAssembly.">
+    <meta name="theme-color" content="#f4f1e8">
+    <title>RouteMaze — Generate. Trace. Compare.</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="wordmark" href="./" aria-label="RouteMaze home">Route<span>Maze</span></a>
+      <p class="strapline">Generate / Trace / Compare</p>
+      <p class="technology">C + WebAssembly</p>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Algorithm field study · No. 01</p>
+          <h1 id="page-title">Find a route.<br><em>Question the search.</em></h1>
+        </div>
+        <p class="lede">Watch a perfect maze emerge from randomized depth-first search, then trace how DFS and BFS navigate the same terrain.</p>
+      </section>
+
+      <section class="workspace" aria-label="Maze visualizer">
+        <div class="maze-stage">
+          <div class="stage-meta">
+            <p id="status" role="status" aria-live="polite">Loading the C engine…</p>
+            <div class="legend" aria-label="Maze legend">
+              <span><i class="swatch start"></i>Start</span>
+              <span><i class="swatch finish"></i>Finish</span>
+              <span><i class="swatch explored"></i>Explored</span>
+              <span><i class="swatch route"></i>Route</span>
+            </div>
+          </div>
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="maze" tabindex="0" aria-label="Interactive maze. Choose whether to place the start or finish, then click a cell."></canvas>
+            <div class="loading" id="loading">Compiling possibilities…</div>
+          </div>
+          <div class="endpoint-tools" aria-label="Canvas click action">
+            <span>Click maze to place</span>
+            <label><input type="radio" name="endpoint" value="start" checked> Start</label>
+            <label><input type="radio" name="endpoint" value="finish"> Finish</label>
+          </div>
+        </div>
+
+        <aside class="controls" aria-label="Maze controls">
+          <div class="panel-heading">
+            <p class="eyebrow">Control desk</p>
+            <span id="engine-state">WASM · loading</span>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>Grid size</span>
+              <select id="size" aria-label="Grid size">
+                <option value="17x13">Compact · 17 × 13</option>
+                <option value="25x19" selected>Standard · 25 × 19</option>
+                <option value="35x25">Expanded · 35 × 25</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Solver</span>
+              <select id="algorithm" aria-label="Solver algorithm">
+                <option value="1">Depth-first search</option>
+                <option value="2" selected>Breadth-first search</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field seed-field">
+            <span>Random seed</span>
+            <span class="seed-row">
+              <input id="seed" type="number" min="1" max="4294967295" value="20261130" inputmode="numeric">
+              <button id="random-seed" class="text-button" type="button">Use random</button>
+            </span>
+          </label>
+
+          <label class="field speed-field">
+            <span>Animation speed <output id="speed-output" for="speed">Medium</output></span>
+            <input id="speed" type="range" min="1" max="5" value="3" aria-label="Animation speed">
+          </label>
+
+          <div class="primary-actions">
+            <button id="generate" class="button button-dark" type="button"><span>G</span> Generate new maze</button>
+            <button id="solve" class="button button-lime" type="button"><span id="solver-key">B</span> Run solver</button>
+          </div>
+          <div class="secondary-actions">
+            <button id="pause" class="button button-outline" type="button" disabled>Pause</button>
+            <button id="reset" class="button button-outline" type="button">Reset search</button>
+          </div>
+
+          <div class="stats" aria-labelledby="stats-title">
+            <h2 id="stats-title">Live measure</h2>
+            <dl>
+              <div><dt>Algorithm</dt><dd id="stat-algorithm">BFS</dd></div>
+              <div><dt>Grid</dt><dd id="stat-grid">25 × 19</dd></div>
+              <div><dt>Generation</dt><dd id="stat-generation">Waiting</dd></div>
+              <div><dt>Inspected</dt><dd id="stat-inspected">—</dd></div>
+              <div><dt>Route length</dt><dd id="stat-route">—</dd></div>
+              <div><dt>Execution</dt><dd id="stat-time">—</dd></div>
+              <div><dt>Seed</dt><dd id="stat-seed">20261130</dd></div>
+            </dl>
+          </div>
+        </aside>
+      </section>
+
+      <section class="comparison" id="comparison" aria-labelledby="comparison-title" hidden>
+        <div>
+          <p class="eyebrow">Same maze · Different search</p>
+          <h2 id="comparison-title">DFS / BFS comparison</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>DFS</th><th>BFS</th></tr></thead>
+            <tbody>
+              <tr><th>Cells inspected</th><td id="dfs-inspected">—</td><td id="bfs-inspected">—</td></tr>
+              <tr><th>Route length</th><td id="dfs-route">—</td><td id="bfs-route">—</td></tr>
+              <tr><th>Execution time</th><td id="dfs-time">—</td><td id="bfs-time">—</td></tr>
+            </tbody>
+          </table>
+          <p>BFS explores in distance layers, so it guarantees the shortest path in an unweighted maze.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Built from passages, walls, and a little informed persistence.</p>
+      <p class="shortcuts">Keys: <kbd>G</kbd> generate · <kbd>D</kbd> DFS · <kbd>B</kbd> BFS · <kbd>Space</kbd> pause · <kbd>R</kbd> reset</p>
+    </footer>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
